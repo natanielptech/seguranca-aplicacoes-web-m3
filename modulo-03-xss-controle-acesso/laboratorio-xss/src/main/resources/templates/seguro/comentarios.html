@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Avaliações</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa s">SEGURA · th:text</span>
+<h2>Avaliações do produto</h2>
+<ul>
+  <!-- ✅ o MESMO dado do banco, agora exibido como texto -->
+  <li th:each="c : ${comentarios}"><b th:text="${c.nome}"></b>: <span th:text="${c.texto}"></span></li>
+</ul>
+</body>
+</html>

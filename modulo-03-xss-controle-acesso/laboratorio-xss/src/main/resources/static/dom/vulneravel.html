@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><title>XSS DOM (vulnerável)</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa v">VULNERÁVEL · innerHTML</span>
+<h2 id="saudacao"></h2>
+<p class="aviso">O servidor não participa: o JavaScript lê o texto depois do <code>#</code> da URL.</p>
+<script>
+  // ❌ innerHTML interpreta o texto como HTML
+  const nome = decodeURIComponent(location.hash.substring(1));
+  document.getElementById("saudacao").innerHTML = "Olá, " + nome;
+</script>
+</body>
+</html>

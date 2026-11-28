@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Busca</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa s">SEGURA · th:text</span>
+<!-- ✅ th:text codifica &lt; &gt; &amp; &quot; &#39; automaticamente -->
+<h2>Resultados para: <span id="saida" th:text="${q}"></span></h2>
+<p>Nenhum produto encontrado.</p>
+</body>
+</html>

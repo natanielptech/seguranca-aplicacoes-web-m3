@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de XSS</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#e2e8f0; --mut:#94a3b8; --bad:#ef4444; --good:#22c55e; --warn:#f59e0b; --acc:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  code { background:#0b1220; padding:1px 5px; border-radius:4px; font-size:12px; }
+  .layout { display:grid; grid-template-columns:270px 1fr; min-height:100vh; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } nav { position:static !important; height:auto !important; } }
+  nav { position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid var(--line); padding:18px 14px; }
+  nav h1 { font-size:16px; margin:0 0 4px; } nav p { margin:0 0 14px; color:var(--mut); font-size:12px; }
+  nav a { display:block; padding:7px 10px; margin:2px 0; border-radius:8px; color:var(--txt); text-decoration:none; font-size:13px; cursor:pointer; }
+  nav a small { display:block; color:var(--mut); font-size:11px; }
+  nav a:hover { background:#0b1220; } nav a.on { background:var(--acc); color:#0b1220; } nav a.on small { color:#0b1220; }
+  main { padding:22px 28px 60px; max-width:1500px; }
+  .aviso { background:#7f1d1d33; border:1px solid var(--bad); color:#fecaca; padding:8px 14px; border-radius:8px; font-size:13px; margin-bottom:18px; }
+  section { display:none; } section.on { display:block; }
+  h2 { margin:0 0 4px; font-size:21px; } .tag { color:var(--acc); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; }
+  .card h3 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); }
+  .conceito p { margin:6px 0; }
+  .duas { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  @media (max-width:1100px){ .duas { grid-template-columns:1fr; } }
+  .painel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .painel.v { border-top:3px solid var(--bad); } .painel.s { border-top:3px solid var(--good); }
+  .painel h3 { margin:0 0 8px; font-size:14px; }
+  iframe { width:100%; height:190px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  pre { background:#0b1220; border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0 0; font:12px/1.5 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; word-break:break-word; max-height:230px; overflow:auto; }
+  .sub { font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; margin-top:10px; }
+  label { display:block; font-size:12px; color:var(--mut); margin:10px 0 4px; }
+  input[type=text] { width:100%; padding:9px 10px; background:#0b1220; color:var(--txt); border:1px solid var(--line); border-radius:8px; font:13px ui-monospace,Menlo,Consolas,monospace; }
+  input:focus { outline:2px solid var(--acc); border-color:transparent; }
+  button { font:inherit; cursor:pointer; }
+  .go { margin-top:12px; padding:10px 18px; border:0; border-radius:8px; background:var(--acc); color:#0b1220; font-weight:700; }
+  .go.sec { background:#0b1220; color:var(--txt); border:1px solid var(--line); margin-left:6px; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .preset { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#0b1220; color:var(--txt); font-size:12px; }
+  .preset:hover { border-color:var(--acc); }
+  .preset.ruim { border-color:#7f1d1d; } .preset.bom { border-color:#14532d; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--mut); font-weight:600; }
+  .ok { color:var(--good); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+  .dica { color:var(--mut); font-size:12px; margin-top:8px; }
+  .lista li { margin:4px 0; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin-top:10px; }
+  .grade a { display:block; background:#0b1220; border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--txt); text-decoration:none; cursor:pointer; }
+  .grade a:hover { border-color:var(--acc); } .grade small { color:var(--mut); display:block; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav id="nav">
+    <h1>🛡️ Laboratório de XSS</h1>
+    <p>Módulo 3 · todos os pontos da aula, vulnerável x seguro</p>
+  </nav>
+  <main>
+    <div class="aviso">⚠️ Uso exclusivamente didático e local. As rotas <b>/vulneravel/**</b> são inseguras de propósito. Nunca exponha esta aplicação na rede. Janelas <code>alert</code> são esperadas: são a prova de conceito de que o script executou.</div>
+    <div id="secoes"></div>
+  </main>
+</div>
+
+<script>
+const e = encodeURIComponent;
+const $ = (tag, props = {}, ...filhos) => {
+  const el = Object.assign(document.createElement(tag), props);
+  filhos.flat().forEach(f => el.append(f));
+  return el;
+};
+
+/* ============================ CENÁRIOS (um por ponto da aula) ============================ */
+const CENARIOS = [
+  {
+    id:'refletido', nome:'XSS Refletido', aula:'Tópicos 1.5, 1.6a, 2.4 (testes 1 a 4)',
+    conceito:['O dado malicioso vem <b>na requisição</b> e é <b>devolvido na resposta</b>. Nada fica guardado: a vítima precisa clicar em um link.',
+              'Comece sempre pelo teste <b>inofensivo</b> <code>&lt;b&gt;teste&lt;/b&gt;</code>: se aparecer em negrito, a entrada é interpretada como HTML.'],
+    correcao:'<code>th:utext</code> → <code>th:text</code> (codificação de saída). Veja no código-fonte à direita: <code>&amp;lt;</code> em vez de <code>&lt;</code>.',
+    campos:[{id:'q', label:'q (termo de busca)', valor:'camiseta'}],
+    presets:[
+      {t:'Uso normal', v:{q:'camiseta'}, c:'bom'},
+      {t:'1. Teste inofensivo <b>', v:{q:'<b>teste</b>'}},
+      {t:'2. <script>', v:{q:"<script>alert('XSS')<\/script>"}, c:'ruim'},
+      {t:'3. <img onerror>', v:{q:'<img src=x onerror="alert(document.domain)">'}, c:'ruim'},
+      {t:'4. <svg onload>', v:{q:'<svg onload=alert(document.domain)>'}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/busca?q=${e(p.q)}`, s: p => `/seguro/busca?q=${e(p.q)}`,
+  },
+  {
+    id:'armazenado', nome:'XSS Armazenado', aula:'Tópicos 1.6b, 2.4 (teste 5)',
+    conceito:['O dado malicioso é <b>gravado no banco</b> e exibido depois para <b>qualquer visitante</b>. Não exige clique: é o tipo mais perigoso.',
+              'Repare: os <b>dois painéis leem o MESMO comentário do MESMO banco</b>. Só a forma de exibir é diferente.'],
+    correcao:'O dado <b>não é alterado ao gravar</b> (veja o console do H2). A correção está na <b>saída</b>: <code>th:utext</code> → <code>th:text</code>.',
+    campos:[{id:'nome', label:'nome', valor:'Visitante'},{id:'texto', label:'comentário', valor:'Ótimo produto!'}],
+    presets:[
+      {t:'Comentário normal', v:{nome:'Ana', texto:'Adorei, recomendo!'}, c:'bom'},
+      {t:'<b>negrito</b>', v:{nome:'Teste', texto:'<b>negrito</b>'}},
+      {t:'<img onerror>', v:{nome:'Atacante', texto:"<img src=x onerror=\"alert('XSS armazenado')\">"}, c:'ruim'},
+    ],
+    acao: 'armazenar', botao:'Enviar comentário e recarregar',
+    v: () => `/vulneravel/comentarios`, s: () => `/seguro/comentarios`,
+  },
+  {
+    id:'dom', nome:'XSS baseado em DOM', aula:'Tópicos 1.6c, 3.1',
+    conceito:['A falha está no <b>JavaScript do navegador</b>: ele lê um dado (aqui, o texto depois do <code>#</code> da URL) e o insere com <code>innerHTML</code>. O servidor nem participa.'],
+    correcao:'<code>innerHTML</code> → <code>textContent</code>. O código-fonte mostra as duas versões da página.',
+    campos:[{id:'nome', label:'nome (vai depois do # da URL)', valor:'Maria'}],
+    presets:[
+      {t:'Uso normal', v:{nome:'Maria'}, c:'bom'},
+      {t:'<img onerror>', v:{nome:'<img src=x onerror=alert(document.domain)>'}, c:'ruim'},
+    ],
+    v: p => `/dom/vulneravel.html#${e(p.nome)}`, s: p => `/dom/seguro.html#${e(p.nome)}`,
+  },
+  {
+    id:'atributo', nome:'Contexto: atributo HTML', aula:'Tópicos 1.8, 3.3',
+    conceito:['O mesmo dado em outro <b>contexto</b> exige outra atenção. Dentro de <code>value="..."</code>, o caractere perigoso é a <b>aspa dupla</b>: ela fecha o atributo e permite acrescentar <code>onfocus=...</code>.'],
+    correcao:'<code>th:value</code> codifica as aspas (<code>&amp;quot;</code>), então o valor nunca “sai” do atributo. E o atributo sempre vai entre aspas.',
+    campos:[{id:'nome', label:'nome de exibição', valor:'Maria'}],
+    presets:[
+      {t:'Uso normal', v:{nome:'Maria'}, c:'bom'},
+      {t:'Fechar atributo + onfocus', v:{nome:'" autofocus onfocus="alert(document.domain)'}, c:'ruim'},
+      {t:'Fechar tag + <img>', v:{nome:'"><img src=x onerror=alert(document.domain)>'}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/perfil?nome=${e(p.nome)}`, s: p => `/seguro/perfil?nome=${e(p.nome)}`,
+  },
+  {
+    id:'url', nome:'Contexto: URL (href)', aula:'Tópicos 1.8, 3.3',
+    conceito:['Em <code>href</code>, escapar HTML <b>não basta</b>: <code>javascript:alert(1)</code> executa quando o usuário <b>clica</b>.',
+              '<b>Clique no link</b> dentro de cada painel para testar.'],
+    correcao:'Validar o <b>esquema</b> no servidor (allowlist <code>http</code>/<code>https</code>). O painel seguro recusa e explica.',
+    campos:[{id:'url', label:'url do site do vendedor', valor:'https://owasp.org'}],
+    presets:[
+      {t:'https normal', v:{url:'https://owasp.org'}, c:'bom'},
+      {t:'javascript:', v:{url:'javascript:alert(document.domain)'}, c:'ruim'},
+      {t:'JaVaScRiPt: com espaços', v:{url:'  JaVaScRiPt:alert(document.domain)'}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/link?url=${e(p.url)}`, s: p => `/seguro/link?url=${e(p.url)}`,
+  },
+  {
+    id:'filtro', nome:'“Correção” que falha: blacklist', aula:'Tópico 3.4',
+    conceito:['Uma tentativa comum: <b>apagar a palavra <code>&lt;script&gt;</code></b>. O painel da esquerda faz exatamente isso, uma vez.',
+              'Teste o payload aninhado e o <code>onerror</code>: o filtro não impede nada.'],
+    correcao:'Bloquear palavras nunca basta: há dezenas de formas de executar JavaScript. A defesa é <b>codificar a saída</b> (painel da direita).',
+    rotulos:['❌ Filtro ingênuo (blacklist)','✅ Codificação de saída'],
+    campos:[{id:'q', label:'q', valor:'<script>alert(1)<\/script>'}],
+    presets:[
+      {t:'<script> simples (filtrado)', v:{q:'<script>alert(1)<\/script>'}},
+      {t:'<script> aninhado (burla)', v:{q:"<scr<script>ipt>alert('burlado')</scr<\/script>ipt>"}, c:'ruim'},
+      {t:'<img onerror> (burla)', v:{q:'<img src=x onerror=alert(document.domain)>'}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/busca-filtrada?q=${e(p.q)}`, s: p => `/seguro/busca?q=${e(p.q)}`,
+  },
+  {
+    id:'rico', nome:'HTML do usuário: sanitização', aula:'Tópico 3.5 (camada 3)',
+    conceito:['Quando o produto <b>precisa</b> aceitar HTML (editor de texto rico), codificar tudo quebraria o recurso. Aí se usa <b>sanitização por allowlist</b>.'],
+    correcao:'OWASP Java HTML Sanitizer: mantém <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, links http/https; remove <code>&lt;script&gt;</code>, <code>onerror</code> e <code>javascript:</code>.',
+    campos:[{id:'html', label:'html', valor:'<b>negrito</b> e <i>itálico</i>'}],
+    presets:[
+      {t:'Formatação legítima', v:{html:'<b>negrito</b> e <i>itálico</i>'}, c:'bom'},
+      {t:'<script>', v:{html:'<b>ok</b><script>alert(1)<\/script>'}, c:'ruim'},
+      {t:'<img onerror>', v:{html:'<img src=x onerror=alert(1)>texto'}, c:'ruim'},
+      {t:'<a href=javascript:>', v:{html:'<a href="javascript:alert(1)">clique</a>'}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/rico?html=${e(p.html)}`, s: p => `/seguro/rico?html=${e(p.html)}`,
+  },
+  {
+    id:'csp', nome:'Camada extra: CSP', aula:'Tópico 3.5 (camada 1)',
+    conceito:['A <b>Content Security Policy</b> manda o navegador recusar scripts que não venham de fontes permitidas.',
+              'Os dois painéis usam o <b>mesmo código vulnerável</b> (<code>th:utext</code>). A diferença é só o cabeçalho HTTP.'],
+    correcao:'A CSP <b>complementa</b> a codificação de saída, não a substitui. Confira o cabeçalho na seção “Cabeçalho CSP” e o console do navegador (bloqueio).',
+    rotulos:['❌ Vulnerável, SEM CSP','🛡️ Vulnerável, COM CSP (script-src \'self\')'],
+    campos:[{id:'q', label:'q', valor:"<img src=x onerror=alert('executou')>"}],
+    presets:[
+      {t:'<img onerror>', v:{q:"<img src=x onerror=alert('executou')>"}, c:'ruim'},
+      {t:'<script>', v:{q:"<script>alert('executou')<\/script>"}, c:'ruim'},
+    ],
+    v: p => `/vulneravel/busca?q=${e(p.q)}`, s: p => `/vulneravel/busca?q=${e(p.q)}&csp=true`,
+  },
+  { id:'cookies', nome:'Impacto: cookies e HttpOnly', aula:'Tópicos 1.7, 2.5, 3.5 (camada 2)', especial:'cookies' },
+  { id:'reteste', nome:'Reteste automático', aula:'Tópico 3.6', especial:'reteste' },
+];
+
+/* ============================ UTILIDADES ============================ */
+async function carregarFonte(url) {
+  try {
+    const r = await fetch(url);
+    const txt = await r.text();
+    const csp = r.headers.get('Content-Security-Policy');
+    return { status:r.status, txt, csp };
+  } catch (err) { return { status:0, txt:'Falha: ' + err.message, csp:null }; }
+}
+function novoIframe(url) {
+  const f = document.createElement('iframe');
+  f.src = url;
+  return f;
+}
+function fonteEl(info) {
+  const wrap = $('div');
+  wrap.append($('div', {className:'sub', textContent:`Código-fonte da resposta (HTTP ${info.status})`}),
+              $('pre', {textContent: info.txt}));
+  wrap.append($('div', {className:'sub', textContent:'Cabeçalho Content-Security-Policy'}),
+              $('pre', {textContent: info.csp || '(ausente)', style:'max-height:70px'}));
+  return wrap;
+}
+
+/* ============================ CENÁRIO GENÉRICO ============================ */
+function montarCenario(c) {
+  const sec = $('section', {id:'sec-' + c.id});
+  sec.append($('div', {className:'tag', textContent:'Ponto da aula · ' + c.aula}), $('h2', {textContent:c.nome}));
+
+  if (c.especial === 'cookies') { montarCookies(sec); return sec; }
+  if (c.especial === 'reteste') { montarReteste(sec); return sec; }
+
+  const conc = $('div', {className:'card conceito'}, $('h3', {textContent:'Conceito'}));
+  c.conceito.forEach(t => { const p = $('p'); p.innerHTML = t; conc.append(p); });  // textos fixos do próprio laboratório
+  const cor = $('p'); cor.innerHTML = '<b>Correção:</b> ' + c.correcao; conc.append(cor);
+  sec.append(conc);
+
+  const form = $('div', {className:'card'}, $('h3', {textContent:'Entrada'}));
+  const inputs = {};
+  c.campos.forEach(f => {
+    const inp = $('input', {type:'text', value:f.valor, spellcheck:false, autocomplete:'off'});
+    inputs[f.id] = inp;
+    form.append($('label', {textContent:f.label}), inp);
+  });
+  const pre = $('div', {className:'presets'});
+  c.presets.forEach(p => pre.append($('button', {className:'preset ' + (p.c || ''), textContent:p.t, onclick:() => {
+    Object.entries(p.v).forEach(([k, v]) => inputs[k].value = v);
+  }})));
+  form.append($('div', {className:'sub', textContent:'Payloads prontos'}), pre);
+
+  const rot = c.rotulos || ['❌ Vulnerável', '✅ Segura'];
+  const painelV = $('div', {className:'painel v'}, $('h3', {textContent:rot[0]}));
+  const painelS = $('div', {className:'painel s'}, $('h3', {textContent:rot[1]}));
+  const vistaV = $('div'), vistaS = $('div');
+  painelV.append(vistaV); painelS.append(vistaS);
+
+  const valores = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value]));
+  const executar = async () => {
+    const p = valores();
+    if (c.acao === 'armazenar') {
+      await fetch('/comentarios', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({nome:p.nome, texto:p.texto})});
+    }
+    const urlV = c.v(p), urlS = c.s(p);
+    const [fv, fs] = await Promise.all([carregarFonte(urlV), carregarFonte(urlS)]);
+    vistaV.replaceChildren(novoIframe(urlV), fonteEl(fv));
+    vistaS.replaceChildren(novoIframe(urlS), fonteEl(fs));
+  };
+  form.append($('button', {className:'go', textContent: c.botao || 'Executar nos dois ▶', onclick:executar}));
+  if (c.acao === 'armazenar') {
+    form.append($('button', {className:'go sec', textContent:'🧹 Limpar comentários de teste', onclick: async () => {
+      await fetch('/comentarios/limpar', {method:'POST'}); executar();
+    }}));
+  }
+  sec.append(form, $('div', {className:'duas'}, painelV, painelS));
+  return sec;
+}
+
+/* ============================ COOKIES / HttpOnly ============================ */
+function montarCookies(sec) {
+  const conc = $('div', {className:'card conceito'}, $('h3', {textContent:'Conceito'}));
+  [
+    'Um script injetado roda <b>com os privilégios do site</b>. Se o cookie de sessão for legível por JavaScript, o XSS o <b>rouba</b> (sequestro de sessão).',
+    'O atributo <code>HttpOnly</code> faz o navegador <b>esconder</b> o cookie do JavaScript. Ele <b>não impede o XSS</b>: o script ainda pode fazer requisições em nome da vítima; só impede o roubo direto do cookie.',
+  ].forEach(t => { const p = $('p'); p.innerHTML = t; conc.append(p); });
+  sec.append(conc);
+
+  const saida = $('pre', {textContent:'Clique em “1. Definir cookies” para começar.'});
+  const mostrar = (t) => saida.textContent = t;
+  const card = $('div', {className:'card'}, $('h3', {textContent:'Passo a passo'}));
+  card.append(
+    $('button', {className:'go', textContent:'1. Definir cookies', onclick: async () => {
+      const r = await fetch('/api/cookies/definir', {method:'POST'});
+      mostrar('Servidor respondeu com 2 cookies:\n' + JSON.stringify(await r.json(), null, 2));
+    }}),
+    $('button', {className:'go sec', textContent:'2. O que o JavaScript enxerga (document.cookie)', onclick: () => {
+      mostrar('document.cookie =\n' + (document.cookie || '(vazio)') +
+        '\n\n→ Só aparece sessao_sem_httponly. O cookie HttpOnly existe, mas o JavaScript não o vê.');
+    }}),
+    $('button', {className:'go sec', textContent:'3. O que o servidor recebe', onclick: async () => {
+      const r = await fetch('/api/cookies/servidor');
+      mostrar('O servidor recebe os DOIS cookies:\n' + JSON.stringify(await r.json(), null, 2));
+    }}),
+    $('button', {className:'go sec', textContent:'4. Simular XSS lendo cookies', onclick: () => {
+      const payload = '<img src=x onerror="alert(\'cookies visíveis ao script: \' + document.cookie)">';
+      frame.replaceChildren(novoIframe('/vulneravel/busca?q=' + e(payload)));
+      mostrar('Um XSS na rota vulnerável abriu um alert com document.cookie.\nO cookie HttpOnly NÃO aparece nele.');
+    }}),
+    $('div', {className:'dica', textContent:'Dica: abra também as DevTools → Application → Cookies e compare a coluna HttpOnly.'}),
+    saida
+  );
+  const frame = $('div');
+  sec.append(card, $('div', {className:'card'}, $('h3', {textContent:'Prova de conceito (iframe)'}), frame));
+}
+
+/* ============================ RETESTE AUTOMÁTICO ============================ */
+const IMG = '<img src=x onerror=alert(document.domain)>';
+const TESTES = [
+  { nome:'Refletido (busca)', marcador:IMG, v:`/vulneravel/busca?q=${e(IMG)}`, s:`/seguro/busca?q=${e(IMG)}` },
+  { nome:'Atributo HTML (perfil)', marcador:'value="" autofocus onfocus="', v:`/vulneravel/perfil?nome=${e('" autofocus onfocus="alert(1)')}`, s:`/seguro/perfil?nome=${e('" autofocus onfocus="alert(1)')}` },
+  { nome:'URL javascript: (link)', marcador:'href="javascript:', v:`/vulneravel/link?url=${e('javascript:alert(1)')}`, s:`/seguro/link?url=${e('javascript:alert(1)')}` },
+  { nome:'HTML rico: <script>', marcador:'<script>alert(1)<\/script>', v:`/vulneravel/rico?html=${e('<b>x</b><script>alert(1)<\/script>')}`, s:`/seguro/rico?html=${e('<b>x</b><script>alert(1)<\/script>')}` },
+  { nome:'HTML rico: onerror', marcador:'onerror', v:`/vulneravel/rico?html=${e('<img src=x onerror=alert(1)>')}`, s:`/seguro/rico?html=${e('<img src=x onerror=alert(1)>')}` },
+];
+function montarReteste(sec) {
+  const conc = $('div', {className:'card conceito'}, $('h3', {textContent:'Conceito'}));
+  const p = $('p'); p.innerHTML = 'Corrigir não basta: é preciso <b>provar</b>. Este reteste envia os <b>mesmos payloads</b> às duas versões e procura o trecho perigoso <b>cru</b> na resposta. Também confirma que o <b>uso legítimo continua funcionando</b>.';
+  conc.append(p); sec.append(conc);
+
+  const corpo = $('tbody');
+  const card = $('div', {className:'card'}, $('h3', {textContent:'Resultado'}),
+    $('table', {}, $('thead', {}, $('tr', {}, ['Teste','Versão vulnerável','Versão segura'].map(t => $('th', {textContent:t})))), corpo));
+  const celula = (ok, bom, ruim) => $('td', {className: ok ? 'ok' : 'no', textContent: ok ? bom : ruim});
+  card.prepend($('button', {className:'go', textContent:'Rodar reteste ▶', onclick: async () => {
+    corpo.replaceChildren();
+    for (const t of TESTES) {
+      const [rv, rs] = await Promise.all([carregarFonte(t.v), carregarFonte(t.s)]);
+      corpo.append($('tr', {}, $('td', {textContent:t.nome}),
+        celula(!rv.txt.includes(t.marcador), 'bloqueado', 'EXPLORÁVEL'),
+        celula(!rs.txt.includes(t.marcador), 'bloqueado ✓', 'FALHOU')));
+    }
+    // armazenado: grava e confere as duas saídas
+    await fetch('/comentarios', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({nome:'Reteste', texto:IMG})});
+    const [cv, cs] = await Promise.all([carregarFonte('/vulneravel/comentarios'), carregarFonte('/seguro/comentarios')]);
+    await fetch('/comentarios/limpar', {method:'POST'});
+    corpo.append($('tr', {}, $('td', {textContent:'Armazenado (comentários)'}),
+      celula(!cv.txt.includes(IMG), 'bloqueado', 'EXPLORÁVEL'), celula(!cs.txt.includes(IMG), 'bloqueado ✓', 'FALHOU')));
+    // CSP e uso legítimo
+    const s1 = await carregarFonte('/seguro/busca?q=camiseta');
+    const v1 = await carregarFonte('/vulneravel/busca?q=camiseta');
+    corpo.append($('tr', {}, $('td', {textContent:'Cabeçalho CSP presente'}),
+      celula(!v1.csp, 'ausente (esperado)', 'presente'), celula(!!s1.csp, 'presente ✓', 'AUSENTE')));
+    corpo.append($('tr', {}, $('td', {textContent:'Uso legítimo (busca “camiseta”)'}),
+      celula(v1.txt.includes('camiseta'), 'funciona', 'quebrou'), celula(s1.txt.includes('camiseta'), 'funciona ✓', 'QUEBROU')));
+  }}));
+  card.append($('div', {className:'dica', textContent:'Esperado: a coluna “vulnerável” mostra EXPLORÁVEL em vermelho (a falha existe); a coluna “segura” só mostra verde.'}));
+  sec.append(card);
+}
+
+/* ============================ INÍCIO + NAVEGAÇÃO ============================ */
+function montarInicio() {
+  const sec = $('section', {id:'sec-inicio'});
+  sec.append($('div', {className:'tag', textContent:'Módulo 3 · XSS'}), $('h2', {textContent:'Como usar este laboratório'}));
+  const c = $('div', {className:'card conceito'});
+  c.innerHTML = `
+    <p><b>XSS</b> acontece quando o <b>navegador</b> interpreta dado do usuário como código (assim como o SQL Injection faz o banco interpretar dado como comando).</p>
+    <p>Cada item do menu corresponde a um ponto da aula. Em todos há <b>dois painéis lado a lado</b>: a versão <b style="color:#ef4444">vulnerável</b> e a <b style="color:#22c55e">segura</b>, com o <b>código-fonte HTML devolvido</b> abaixo de cada uma.</p>
+    <ol class="lista">
+      <li>Escolha um <b>payload pronto</b> (ou digite o seu).</li>
+      <li>Clique em <b>Executar</b> e compare os dois painéis.</li>
+      <li>Leia o código-fonte: na versão segura o payload aparece <b>codificado</b> (<code>&amp;lt;</code>).</li>
+      <li>Termine no <b>Reteste automático</b>.</li>
+    </ol>
+    <p class="dica">Ferramentas úteis: DevTools (F12) → Elements, Network e Application → Cookies. Banco: <a href="/h2-console/" target="_blank" style="color:#38bdf8">/h2-console</a> (JDBC URL <code>jdbc:h2:mem:laboratorio-xss</code>, user <code>sa</code>, senha vazia).</p>`;
+  sec.append(c, $('div', {className:'card'}, $('h3', {textContent:'Pontos da aula'}),
+    $('div', {className:'grade'}, CENARIOS.map(x => $('a', {onclick:() => abrir(x.id)}, x.nome, $('small', {textContent:x.aula}))))));
+  return sec;
+}
+const nav = document.getElementById('nav'), secoes = document.getElementById('secoes');
+const itens = [{id:'inicio', nome:'Início', aula:'Como usar'}, ...CENARIOS];
+secoes.append(montarInicio(), ...CENARIOS.map(montarCenario));
+itens.forEach((x, i) => nav.append($('a', {id:'nav-' + x.id, onclick:() => abrir(x.id)},
+  (i === 0 ? '' : i + '. ') + x.nome, $('small', {textContent:x.aula}))));
+function abrir(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'sec-' + id));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.id === 'nav-' + id));
+  history.replaceState(null, '', '#' + id); window.scrollTo(0, 0);
+}
+abrir(CENARIOS.some(x => x.id === location.hash.slice(1)) ? location.hash.slice(1) : 'inicio');
+</script>
+</body>
+</html>

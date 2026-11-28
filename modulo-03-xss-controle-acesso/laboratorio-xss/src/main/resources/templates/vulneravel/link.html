@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Link</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa v">VULNERÁVEL · href sem validar esquema</span>
+<h2>Site do vendedor</h2>
+<!-- ❌ escapar HTML NÃO basta: javascript:... executa ao CLICAR -->
+<p><a id="link" th:href="${url}">Visitar o site do vendedor</a></p>
+<p class="aviso">Clique no link acima.</p>
+</body>
+</html>
