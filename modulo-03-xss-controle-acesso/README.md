@@ -39,7 +39,7 @@ CONCEITO → EXEMPLO → DEMONSTRAÇÃO → ANÁLISE DO CÓDIGO → CORREÇÃO �
 | 5 | [05-controle-de-acesso-demonstracao-e-correcao.md](05-controle-de-acesso-demonstracao-e-correcao.md) | Pedidos e área admin vulneráveis, correção e reteste | 45 min |
 | 6 | [06-laboratorio-e-exercicios.md](06-laboratorio-e-exercicios.md) | Laboratório guiado, exercícios e gabarito | 30 min |
 | 7 | [07-resumo-e-glossario.md](07-resumo-e-glossario.md) | Resumo, checklist, glossário, referências | 10 min |
-| 8 | [08-laboratorio-java-xss.md](08-laboratorio-java-xss.md) | Projeto Java/Spring Boot de XSS com interface visual ([código](laboratorio-xss)) | extra |
+| 8 | [08-laboratorio-java-xss.md](08-laboratorio-java-xss.md) | Projeto Java/Spring Boot de XSS com interface visual ([Java 25](laboratorio-xss), [Java 17](laboratorio-xss-java17)) | extra |
 
 ## Mapa do módulo
 

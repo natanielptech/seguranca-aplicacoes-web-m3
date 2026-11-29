@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Texto rico</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa s">SEGURA · sanitizado por allowlist</span>
+<h2>Descrição do produto</h2>
+<!-- ✅ o servidor já removeu tudo que não está na allowlist (negrito, itálico, links http/https...) -->
+<div id="saida" th:utext="${html}"></div>
+</body>
+</html>

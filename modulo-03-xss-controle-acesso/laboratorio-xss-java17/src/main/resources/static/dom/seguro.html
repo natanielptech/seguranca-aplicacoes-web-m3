@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><title>XSS DOM (seguro)</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa s">SEGURA · textContent</span>
+<h2 id="saudacao"></h2>
+<p class="aviso">Mesmo código, trocando <code>innerHTML</code> por <code>textContent</code>.</p>
+<script>
+  // ✅ textContent trata o valor sempre como TEXTO
+  const nome = decodeURIComponent(location.hash.substring(1));
+  document.getElementById("saudacao").textContent = "Olá, " + nome;
+</script>
+</body>
+</html>

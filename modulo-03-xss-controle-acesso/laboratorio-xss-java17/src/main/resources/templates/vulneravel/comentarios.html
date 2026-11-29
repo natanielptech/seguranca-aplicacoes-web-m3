@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Avaliações</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa v">VULNERÁVEL · th:utext</span>
+<h2>Avaliações do produto</h2>
+<ul>
+  <!-- ❌ o texto salvo no banco é exibido como HTML cru para QUALQUER visitante -->
+  <li th:each="c : ${comentarios}"><b th:utext="${c.nome}"></b>: <span th:utext="${c.texto}"></span></li>
+</ul>
+</body>
+</html>
