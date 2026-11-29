@@ -24,16 +24,16 @@ Rotas auxiliares: `POST /comentarios` (grava sem alterar o texto), `POST /coment
 
 ## 8.2 Como executar
 
-Pré-requisitos: **JDK 25** para a primeira cópia ou **JDK 17** para a alternativa, além de **Maven 3.9+**.
+Pré-requisito: **JDK 25** para a primeira cópia ou **JDK 17** para a alternativa. Não é necessário instalar Maven: ambas as pastas incluem o Maven Wrapper, que baixa o Maven automaticamente na primeira execução.
 
 ```bash
 cd modulo-03-xss-controle-acesso/laboratorio-xss
 
-mvn spring-boot:run      # http://localhost:8080
-mvn test                 # 17 testes automatizados
+./mvnw spring-boot:run   # Linux/macOS
+./mvnw test
 ```
 
-Para usar Java 17, entre em `modulo-03-xss-controle-acesso/laboratorio-xss-java17` e execute os mesmos comandos.
+No Windows, use `mvnw.cmd spring-boot:run` e `mvnw.cmd test` no Prompt de Comando; no PowerShell, use `.\mvnw.cmd`. Para Java 17, entre em `modulo-03-xss-controle-acesso/laboratorio-xss-java17` e execute os mesmos comandos.
 
 ## 8.3 A interface visual (http://localhost:8080)
 
