@@ -6,9 +6,11 @@ Laboratório do Módulo 3: aplicação Spring Boot com rotas **vulneráveis** (`
 - ⚠️ Contém código propositalmente inseguro. Rode apenas localmente.
 
 ```bash
-mvn spring-boot:run   # http://localhost:8080  (interface do laboratório)
-mvn test              # 17 testes: o mesmo payload executa na vulnerável e vira texto na segura
+./mvnw spring-boot:run   # http://localhost:8080 (Linux/macOS)
+./mvnw test
 ```
+
+No Windows, use `mvnw.cmd spring-boot:run` ou `mvnw.cmd test` no Prompt de Comando; no PowerShell, prefixe com `.\`. O Maven Wrapper baixa o Maven automaticamente na primeira execução. É necessário ter o JDK 25 instalado.
 
 - Interface do laboratório: **http://localhost:8080**
 - Console do banco H2: **http://localhost:8080/h2-console** (JDBC URL `jdbc:h2:mem:laboratorio-xss`, user `sa`, senha vazia)
