@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Perfil</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa s">SEGURA · th:value</span>
+<h2>Editar perfil</h2>
+<!-- ✅ th:value codifica as aspas: o valor nunca "sai" do atributo -->
+<input type="text" name="nome" th:value="${nome}">
+</body>
+</html>

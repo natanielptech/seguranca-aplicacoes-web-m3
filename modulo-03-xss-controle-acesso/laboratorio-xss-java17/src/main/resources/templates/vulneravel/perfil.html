@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Perfil</title><link rel="stylesheet" href="/css/lab.css"></head>
+<body>
+<span class="faixa v">VULNERÁVEL · atributo montado por concatenação</span>
+<h2>Editar perfil</h2>
+<!-- ❌ o valor é concatenado dentro de value="..." : uma aspa dupla "fecha" o atributo -->
+<div th:utext="|<input type=&quot;text&quot; name=&quot;nome&quot; value=&quot;${nome}&quot;>|"></div>
+</body>
+</html>

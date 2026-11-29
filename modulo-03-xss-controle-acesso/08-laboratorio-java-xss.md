@@ -1,12 +1,12 @@
 # 8. Laboratório prático em Java + Spring Boot: XSS na prática
 
-> **Aviso:** o projeto [`laboratorio-xss/`](laboratorio-xss) contém rotas **propositalmente vulneráveis**. Rode somente na sua máquina, nunca exponha em rede ou Internet, e nunca use essas técnicas em sistemas de terceiros sem autorização.
+> **Aviso:** os projetos [`laboratorio-xss/`](laboratorio-xss) e [`laboratorio-xss-java17/`](laboratorio-xss-java17) contêm rotas **propositalmente vulneráveis**. Rode somente na sua máquina, nunca exponha em rede ou Internet, e nunca use essas técnicas em sistemas de terceiros sem autorização.
 
 ## 8.1 O que é o projeto
 
 Uma aplicação Spring Boot com **duas versões de cada ponto da aula**, para comparar lado a lado. A diferença entre as versões está nos **templates Thymeleaf** (`templates/vulneravel` x `templates/seguro`): `th:utext` (HTML cru) contra `th:text` (codificado).
 
-Stack: **Java 25 (LTS)**, **Spring Boot 4.2**, **Thymeleaf**, **H2 em memória** e **OWASP Java HTML Sanitizer**.
+Stack: **Spring Boot 4.2**, **Thymeleaf**, **H2 em memória** e **OWASP Java HTML Sanitizer**. Há duas cópias idênticas do laboratório: [`laboratorio-xss/`](laboratorio-xss) para **Java 25** e [`laboratorio-xss-java17/`](laboratorio-xss-java17) para **Java 17**.
 
 | Ponto da aula | ❌ Vulnerável | ✅ Seguro | Tópico |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Rotas auxiliares: `POST /comentarios` (grava sem alterar o texto), `POST /coment
 
 ## 8.2 Como executar
 
-Pré-requisitos: **JDK 25** e **Maven 3.9+**.
+Pré-requisitos: **JDK 25** para a primeira cópia ou **JDK 17** para a alternativa, além de **Maven 3.9+**.
 
 ```bash
 cd modulo-03-xss-controle-acesso/laboratorio-xss
@@ -32,6 +32,8 @@ cd modulo-03-xss-controle-acesso/laboratorio-xss
 mvn spring-boot:run      # http://localhost:8080
 mvn test                 # 17 testes automatizados
 ```
+
+Para usar Java 17, entre em `modulo-03-xss-controle-acesso/laboratorio-xss-java17` e execute os mesmos comandos.
 
 ## 8.3 A interface visual (http://localhost:8080)
 
